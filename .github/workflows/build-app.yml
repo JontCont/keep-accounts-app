@@ -40,7 +40,7 @@ jobs:
         run: npx nx run @keep-accounts-app/web:build
 
       - name: Upload Web Build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: web-dist
           path: apps/web/dist
@@ -98,7 +98,7 @@ jobs:
         run: mv apps/web/android/app/build/outputs/apk/debug/app-debug.apk "$APK_FILE"
 
       - name: Upload Android APK for publishing
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-apk
           path: ${{ needs.build.outputs.version }}.apk
@@ -166,7 +166,7 @@ jobs:
           zip -r "$IPA_FILE" Payload
 
       - name: Upload iOS IPA for publishing
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-ipa
           path: ${{ needs.build.outputs.version }}.ipa
