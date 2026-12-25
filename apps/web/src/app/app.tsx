@@ -975,7 +975,7 @@ export function App() {
                         <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>安全資料備份 (匯出)</span>
                       </div>
                       <div style={{ fontSize: '0.78rem', color: 'var(--text-tertiary)', marginBottom: '4px' }}>
-                        將您所有的帳戶群組、預算設定及交易明細打包下載為一個加密的 `.zip` 壓縮檔保存。
+                        將您所有的帳戶群組、預算設定及交易明細打包下載為一個 `.zip` 壓縮檔保存（未加密，請妥善保管）。
                       </div>
                       <button
                         onClick={handleExportBackup}
