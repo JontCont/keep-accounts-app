@@ -135,7 +135,7 @@ jobs:
         working-directory: apps/web
 
       - name: Cache CocoaPods
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: apps/web/ios/App/Pods
           key: ${{ runner.os }}-pods-${{ hashFiles('apps/web/ios/App/Podfile') }}
