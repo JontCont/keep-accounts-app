@@ -81,10 +81,28 @@ describe('BackupService', () => {
       const emptyZip = new Uint8Array([80, 75, 5, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
       expect(() => decompressBackup(emptyZip)).toThrow();
     });
+
+    it('should reject backup data whose required fields are not arrays', () => {
+      const invalid = compressBackup({
+        keep_accounts_groups: 'not-an-array',
+        keep_accounts_transactions: [],
+      } as unknown as BackupData);
+      expect(() => decompressBackup(invalid)).toThrow(/must be arrays/);
+    });
+
+    it('should reject an oversized backup archive', () => {
+      const oversized = new Uint8Array(10 * 1024 * 1024 + 1);
+      expect(() => decompressBackup(oversized)).toThrow(/too large/);
+    });
   });
 
   describe('Import History Logging', () => {
     it('should retrieve empty history initially', () => {
+      expect(getImportHistory()).toEqual([]);
+    });
+
+    it('should fall back to empty history when stored JSON is corrupted', () => {
+      localStorage.setItem('keep_accounts_import_history', '{invalid json');
       expect(getImportHistory()).toEqual([]);
     });
 

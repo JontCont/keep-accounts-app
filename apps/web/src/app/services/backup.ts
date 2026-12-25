@@ -60,25 +60,52 @@ export const compressBackup = (data: BackupData): Uint8Array => {
   });
 };
 
+// Import limits guard against zip bombs / memory exhaustion from a
+// malicious or corrupted backup file.
+export const MAX_BACKUP_ZIP_BYTES = 10 * 1024 * 1024;
+export const MAX_BACKUP_JSON_BYTES = 20 * 1024 * 1024;
+
 export const decompressBackup = (zipBytes: Uint8Array): BackupData => {
-  const unzipped = unzipSync(zipBytes);
+  if (zipBytes.byteLength > MAX_BACKUP_ZIP_BYTES) {
+    throw new Error('Invalid backup archive: file is too large.');
+  }
+  const unzipped = unzipSync(zipBytes, {
+    filter: (file) =>
+      file.name === 'backup_data.json' &&
+      file.originalSize <= MAX_BACKUP_JSON_BYTES,
+  });
   const jsonBytes = unzipped['backup_data.json'];
   if (!jsonBytes) {
-    throw new Error('Invalid backup archive: backup_data.json was not found.');
+    throw new Error('Invalid backup archive: backup_data.json was not found or is too large.');
+  }
+  if (jsonBytes.byteLength > MAX_BACKUP_JSON_BYTES) {
+    throw new Error('Invalid backup archive: backup_data.json is too large.');
   }
   const jsonStr = strFromU8(jsonBytes);
-  const parsed = JSON.parse(jsonStr);
-  
-  if (!parsed.keep_accounts_groups || !parsed.keep_accounts_transactions) {
-    throw new Error('Invalid backup_data.json: required keys keep_accounts_groups and keep_accounts_transactions are missing.');
+  const parsed: unknown = JSON.parse(jsonStr);
+
+  if (
+    typeof parsed !== 'object' ||
+    parsed === null ||
+    !Array.isArray((parsed as BackupData).keep_accounts_groups) ||
+    !Array.isArray((parsed as BackupData).keep_accounts_transactions) ||
+    ((parsed as BackupData).keep_accounts_financial_accounts !== undefined &&
+      !Array.isArray((parsed as BackupData).keep_accounts_financial_accounts))
+  ) {
+    throw new Error('Invalid backup_data.json: required keys keep_accounts_groups and keep_accounts_transactions must be arrays.');
   }
-  return parsed;
+  return parsed as BackupData;
 };
 
 // 4. Import History Logging helpers
 export const getImportHistory = (): ImportRecord[] => {
-  const history = localStorage.getItem(STORAGE_KEYS.SYSTEM.IMPORT_HISTORY);
-  return history ? JSON.parse(history) : [];
+  try {
+    const history = localStorage.getItem(STORAGE_KEYS.SYSTEM.IMPORT_HISTORY);
+    const parsed: unknown = history ? JSON.parse(history) : [];
+    return Array.isArray(parsed) ? (parsed as ImportRecord[]) : [];
+  } catch {
+    return [];
+  }
 };
 
 export const logImport = (
