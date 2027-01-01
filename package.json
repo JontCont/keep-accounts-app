@@ -31,7 +31,7 @@
     "@nx/eslint": "23.3.3",
     "@nx/eslint-plugin": "23.3.3",
     "@nx/js": "23.3.3",
-    "@nx/playwright": "23.3.3",
+    "@nx/playwright": "24.2.1",
     "@nx/react": "23.3.3",
     "@nx/vite": "23.3.3",
     "@nx/vitest": "23.3.3",
