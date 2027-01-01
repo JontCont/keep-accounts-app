@@ -63,3 +63,7 @@ jobs:
 
       - name: Build Web Application
         run: npx nx run @keep-accounts-app/web:build
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+        working-directory: apps/web

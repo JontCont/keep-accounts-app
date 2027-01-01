@@ -2,7 +2,9 @@
   "name": "@keep-accounts-app/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "postinstall": "node tools/patch-capacitor-tar.cjs"
+  },
   "private": true,
   "dependencies": {
     "@capacitor-community/sqlite": "^6.0.2",
