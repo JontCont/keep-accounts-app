@@ -231,7 +231,7 @@ jobs:
           } > release-assets/CHANGELOG.md
 
       - name: Publish mobile build release assets
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: build-${{ needs.build.outputs.version }}
           name: v${{ env.APP_VERSION }} - 記帳 App
